@@ -1,0 +1,23 @@
+"use client";
+import { useState } from "react";
+const channels = ["TikTok","YouTube","Instagram","Facebook","Pinterest","X","Threads"];
+export default function Home() {
+ const [topic,setTopic]=useState("Fakta unik yang bikin penasaran");
+ const [tone,setTone]=useState("Hiburan viral");
+ const [count,setCount]=useState("5");
+ const [result,setResult]=useState("");
+ const [busy,setBusy]=useState(false);
+ const [notice,setNotice]=useState("");
+ async function generate(){
+  setBusy(true);setNotice("");setResult("");
+  try { const r=await fetch("/api/gemini",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic,tone,count:Number(count),channels})}); const d=await r.json(); if(!r.ok) throw new Error(d.error||"Gagal membuat ide"); setResult(d.text||JSON.stringify(d,null,2)); }
+  catch(e){setNotice(e instanceof Error?e.message:"Terjadi kesalahan");} finally{setBusy(false);}
+ }
+ async function sendN8n(){setBusy(true);setNotice("");try{const r=await fetch("/api/n8n-trigger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic,tone,count:Number(count),channels})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Gagal memanggil n8n");setNotice("Permintaan berhasil dikirim ke n8n.");}catch(e){setNotice(e instanceof Error?e.message:"Terjadi kesalahan");}finally{setBusy(false);}}
+ return <main className="shell"><aside className="sidebar"><div className="brand"><span className="brandmark">✳</span><div><b>AGEN</b><small>AI SOCIAL STUDIO</small></div></div><div className="navlabel">WORKSPACE</div><a className="active">▦　Dashboard</a><a>✧　Ide Konten</a><a>▤　Produksi</a><a>◷　Jadwal Posting</a><a>◫　Analitik</a><div className="sidebottom"><span className="statusdot"/> Sistem siap dikonfigurasi</div></aside>
+ <section className="main"><header><div><p className="eyebrow">RUANG KENDALI KREATOR</p><h1>Dashboard Konten</h1><p className="sub">Satu tempat untuk merencanakan dan menggerakkan konten lintas platform.</p></div><div className="avatar">AS</div></header>
+ <div className="stats"><div className="stat"><small>PLATFORM</small><strong>07</strong><span>Jaringan distribusi</span></div><div className="stat"><small>AGEN AI</small><strong>01</strong><span>Gemini terhubung setelah setup</span></div><div className="stat"><small>ALUR OTOMASI</small><strong>n8n</strong><span>Menunggu webhook</span></div><div className="stat"><small>STATUS</small><strong className="pending">Setup</strong><span>Tambahkan environment variables</span></div></div>
+ <div className="grid"><section className="panel composer"><div className="panelhead"><div><p className="eyebrow">AI CONTENT ENGINE</p><h2>Buat ide konten</h2></div><span className="pill">GEMINI AI</span></div><label>Topik atau niche</label><textarea value={topic} onChange={e=>setTopic(e.target.value)} rows={3}/><div className="fields"><div><label>Gaya konten</label><select value={tone} onChange={e=>setTone(e.target.value)}><option>Hiburan viral</option><option>Fakta mengejutkan</option><option>Cerita inspiratif</option><option>Komedi ringan</option><option>Edukasi singkat</option></select></div><div><label>Jumlah ide</label><select value={count} onChange={e=>setCount(e.target.value)}><option value="3">3 ide</option><option value="5">5 ide</option><option value="10">10 ide</option></select></div></div><label>Distribusi target</label><div className="chips">{channels.map(c=><span key={c}>{c}</span>)}</div><button onClick={generate} disabled={busy} className="primary">{busy?"Memproses…":"✧  Generate dengan Gemini"}</button><button onClick={sendN8n} disabled={busy} className="secondary">Kirim pekerjaan ke n8n ↗</button>{notice&&<p className="notice">{notice}</p>}{result&&<div className="result"><h3>Hasil dari Gemini</h3><pre>{result}</pre></div>}</section>
+ <section className="panel"><div className="panelhead"><div><p className="eyebrow">AUTOMATION MAP</p><h2>Alur kerja</h2></div><span className="pill muted">RANCANGAN</span></div><div className="steps">{[["01","Riset & tren","Cari topik potensial"],["02","Strategi & skrip","Hook, narasi, caption"],["03","Produksi media","Visual, suara, video"],["04","Quality check","Cek format dan hak cipta"],["05","Distribusi","Jadwalkan ke platform"],["06","Analitik","Pelajari performa"]].map(x=><div className="step" key={x[0]}><b>{x[0]}</b><div><strong>{x[1]}</strong><small>{x[2]}</small></div><span>›</span></div>)}</div><div className="callout"><b>Langkah berikutnya</b><p>Isi API Gemini dan URL webhook n8n di Vercel agar tombol di dashboard aktif.</p></div></section></div>
+ <footer>AGEN SOCIAL STUDIO <span>•</span> Dibangun untuk alur kerja Gemini + n8n</footer></section></main>
+}
